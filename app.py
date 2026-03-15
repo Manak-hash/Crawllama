@@ -114,8 +114,8 @@ cors_origins_env = os.getenv("ALLOWED_ORIGINS", "")
 if cors_origins_env:
     cors_origins = cors_origins_env.split(",")
 else:
-    # Development default - restrictive
-    cors_origins = ["http://localhost:3000", "http://localhost:8000", "http://127.0.0.1:3000", "http://127.0.0.1:8000"]
+    # Development default - restrictive (added Vite dev server)
+    cors_origins = ["http://localhost:3000", "http://localhost:8000", "http://127.0.0.1:3000", "http://127.0.0.1:8000", "http://localhost:5173", "http://127.0.0.1:5173"]
     logger.warning("No ALLOWED_ORIGINS set. Using development defaults. Set ALLOWED_ORIGINS for production!")
 
 # Store globally for CSRF validation

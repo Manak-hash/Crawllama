@@ -28,11 +28,17 @@ Usage:
         pass
 """
 
-from .dashboard import HealthDashboard
+try:
+    from .dashboard import HealthDashboard
+except ModuleNotFoundError:
+    HealthDashboard = None
+try:
+    from .theme import DarkTheme
+except ModuleNotFoundError:
+    DarkTheme = None
 from .test_runner import TestRunner
 from .test_collector import TestCollector
 from .result_parser import ResultParser
-from .theme import DarkTheme
 
 # New v1.2 components
 from .system_monitor import SystemMonitor, SystemMetrics

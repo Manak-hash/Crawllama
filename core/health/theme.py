@@ -1,7 +1,11 @@
 """Dark Mode Theme Configuration for Health Dashboard."""
 
-import tkinter as tk
-from tkinter import ttk
+try:
+    import tkinter as tk
+    from tkinter import ttk
+    TKINTER_AVAILABLE = True
+except ImportError:
+    TKINTER_AVAILABLE = False
 
 
 class DarkTheme:
@@ -51,13 +55,18 @@ class DarkTheme:
     TREEVIEW_SELECT = '#094771'
 
     @classmethod
-    def apply_to_root(cls, root: tk.Tk):
+    def apply_to_root(cls, root):
         """
         Apply dark theme to root window.
 
         Args:
             root: Root Tk window
         """
+        if not TKINTER_AVAILABLE:
+            raise RuntimeError("Tkinter is not available. Please install python3-tk.")
+        import tkinter as tk
+        from tkinter import ttk
+
         root.configure(bg=cls.BG_DARK)
 
         # Create custom style
@@ -179,7 +188,7 @@ class DarkTheme:
         root.option_add('*Menu.activeForeground', cls.TEXT_PRIMARY)
 
     @classmethod
-    def create_card_frame(cls, parent, **kwargs) -> tk.Frame:
+    def create_card_frame(cls, parent, **kwargs):
         """
         Create a styled card frame.
 
@@ -190,6 +199,9 @@ class DarkTheme:
         Returns:
             Styled frame
         """
+        if not TKINTER_AVAILABLE:
+            raise RuntimeError("Tkinter is not available. Please install python3-tk.")
+        import tkinter as tk
         default_options = {
             'bg': cls.BG_MEDIUM,
             'relief': tk.FLAT,
@@ -202,7 +214,7 @@ class DarkTheme:
         return tk.Frame(parent, **default_options)
 
     @classmethod
-    def create_text_widget(cls, parent, **kwargs) -> tk.Text:
+    def create_text_widget(cls, parent, **kwargs):
         """
         Create a styled text widget.
 
@@ -213,6 +225,9 @@ class DarkTheme:
         Returns:
             Styled text widget
         """
+        if not TKINTER_AVAILABLE:
+            raise RuntimeError("Tkinter is not available. Please install python3-tk.")
+        import tkinter as tk
         default_options = {
             'bg': cls.BG_MEDIUM,
             'fg': cls.TEXT_PRIMARY,

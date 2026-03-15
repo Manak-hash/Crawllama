@@ -1,7 +1,12 @@
 """Health Dashboard - Main GUI for test management."""
 
-import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
+try:
+    import tkinter as tk
+    from tkinter import ttk, messagebox, filedialog
+    TKINTER_AVAILABLE = True
+except ImportError:
+    TKINTER_AVAILABLE = False
+
 from typing import Optional
 import threading
 import json
@@ -10,11 +15,21 @@ from pathlib import Path
 from .test_collector import TestCollector
 from .test_runner import TestRunner
 from .result_parser import ResultParser
-from .theme import DarkTheme
-from .widgets.test_tree import TestTreeWidget
-from .widgets.status_card import StatusCardWidget, DetailedStatusWidget
-from .widgets.progress_panel import DetailedProgressPanel
-from .widgets.log_viewer import LogViewer
+from .theme import DarkTheme, TKINTER_AVAILABLE as THEME_TKINTER_AVAILABLE
+
+# Only import widgets if tkinter is available
+if TKINTER_AVAILABLE and THEME_TKINTER_AVAILABLE:
+    from .widgets.test_tree import TestTreeWidget
+    from .widgets.status_card import StatusCardWidget, DetailedStatusWidget
+    from .widgets.progress_panel import DetailedProgressPanel
+    from .widgets.log_viewer import LogViewer
+else:
+    # Create stub classes
+    TestTreeWidget = None
+    StatusCardWidget = None
+    DetailedStatusWidget = None
+    DetailedProgressPanel = None
+    LogViewer = None
 
 
 class HealthDashboard:
@@ -22,6 +37,8 @@ class HealthDashboard:
 
     def __init__(self):
         """Initialize Health Dashboard."""
+        if not TKINTER_AVAILABLE:
+            raise RuntimeError("Tkinter is not available. Please install python3-tk.")
         self.root = tk.Tk()
         self.root.title("🦙 CrawlLama Health Dashboard")
         self.root.geometry("1400x900")
