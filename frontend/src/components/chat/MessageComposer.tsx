@@ -82,21 +82,22 @@ export function MessageComposer({ onSend, disabled = false, isLoading = false }:
     <div className="relative">
       {/* Suggestions dropdown */}
       {showSuggestions && (
-        <div className="absolute bottom-full left-0 right-0 mb-2 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-10 max-h-60 overflow-y-auto">
+        <div className="absolute bottom-full left-0 right-0 mb-2 bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 z-10 max-h-48 sm:max-h-60 overflow-y-auto">
           {filteredOperators.map((op, index) => (
             <button
               key={index}
               onClick={() => insertOperator(op.prefix)}
               className="
-                w-full px-4 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-700
-                flex items-center justify-between
+                w-full px-3 sm:px-4 py-2 sm:py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700
+                flex items-center justify-between gap-2
                 transition-colors
+                text-xs sm:text-sm
               "
             >
-              <span className="font-mono text-sm text-gray-900 dark:text-gray-100">
+              <span className="font-mono text-slate-900 dark:text-slate-100 truncate flex-1">
                 {op.prefix}
               </span>
-              <span className="text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate max-w-[120px] sm:max-w-[150px] hidden xs:inline">
                 {op.description}
               </span>
             </button>
@@ -107,11 +108,11 @@ export function MessageComposer({ onSend, disabled = false, isLoading = false }:
       {/* Input area */}
       <div
         className={`
-          flex items-end gap-2 p-4 bg-white dark:bg-gray-800
-          border-t border-gray-200 dark:border-gray-700
+          flex items-end gap-1.5 sm:gap-2 p-2 sm:p-3 md:p-4 bg-white dark:bg-slate-800
+          border-t border-slate-200 dark:border-slate-700
         `}
       >
-        <div className="flex-1 relative">
+        <div className="flex-1 relative min-w-0">
           <textarea
             ref={textareaRef}
             value={message}
@@ -120,43 +121,45 @@ export function MessageComposer({ onSend, disabled = false, isLoading = false }:
             placeholder="Type your message... (Ctrl+Enter to send)"
             disabled={disabled || isLoading}
             className="
-              w-full px-4 py-3 pr-12
-              bg-gray-50 dark:bg-gray-900
-              border border-gray-300 dark:border-gray-600
+              w-full px-3 sm:px-4 py-2 sm:py-3 pr-12 sm:pr-12
+              bg-slate-50 dark:bg-slate-900
+              border border-slate-300 dark:border-slate-600
               rounded-lg resize-none
               focus:outline-none focus:ring-2 focus:ring-primary-500
               disabled:opacity-50 disabled:cursor-not-allowed
-              text-gray-900 dark:text-gray-100
-              placeholder-gray-400 dark:placeholder-gray-500
-              min-h-[60px] max-h-[200px]
+              text-slate-900 dark:text-slate-100
+              placeholder-slate-400 dark:placeholder-slate-500
+              min-h-[44px] sm:min-h-[60px] max-h-[120px] sm:max-h-[200px]
+              text-sm sm:text-base
             "
             style={{ height: 'auto' }}
             rows={1}
           />
 
-          {/* Character count */}
-          <div className="absolute bottom-2 right-2 text-xs text-gray-400">
+          {/* Character count - Hide on very small screens */}
+          <div className="absolute bottom-1.5 sm:bottom-2 right-2 text-[10px] sm:text-xs text-slate-400 hidden xs:block">
             {message.length} / 5000
           </div>
         </div>
 
-        {/* Send button */}
+        {/* Send button - Touch-friendly */}
         <button
           onClick={handleSubmit}
           disabled={disabled || isLoading || !message.trim()}
           className="
-            p-3 bg-primary-600 hover:bg-primary-700
+            p-2 sm:p-3 min-w-[44px] min-h-[44px] sm:min-w-0 bg-primary-600 hover:bg-primary-700
             text-white rounded-lg
             disabled:opacity-50 disabled:cursor-not-allowed
             transition-colors
             flex items-center justify-center
+            shrink-0
           "
           aria-label="Send message"
         >
           {isLoading ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
           ) : (
-            <Send className="w-5 h-5" />
+            <Send className="w-4 h-4 sm:w-5 sm:h-5" />
           )}
         </button>
       </div>

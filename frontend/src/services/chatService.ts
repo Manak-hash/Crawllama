@@ -11,7 +11,16 @@ export class ChatService {
       options,
     };
 
-    return apiClient.post<QueryResponse>('/query', payload);
+    console.log('[ChatService] Sending query:', payload);
+
+    try {
+      const response = await apiClient.post<QueryResponse>('/query', payload);
+      console.log('[ChatService] Response received:', response);
+      return response;
+    } catch (error: any) {
+      console.error('[ChatService] Query failed:', error);
+      throw error;
+    }
   }
 
   /**
@@ -40,7 +49,7 @@ export class ChatService {
     const assistantMessage: Message = {
       id: `assistant-${timestamp}`,
       role: 'assistant',
-      content: response.response,
+      content: response.answer || response.response || response.response_text || 'No response content',
       timestamp,
       metadata: response.metadata,
       sources: response.sources,

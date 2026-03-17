@@ -43,6 +43,7 @@ export function formatPercentage(value: number, decimals: number = 1): string {
  * Truncate text to a maximum length
  */
 export function truncateText(text: string, maxLength: number): string {
+  if (!text) return '';
   if (text.length <= maxLength) return text;
   return text.slice(0, maxLength) + '...';
 }

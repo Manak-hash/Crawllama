@@ -44,7 +44,12 @@ export function HealthProvider({ children, interval = 5000 }: { children: ReactN
       setIsOnline(false);
       // Set health data even if stats failed
       if (!health) {
-        setHealth({ status: 'unhealthy', timestamp: Date.now() });
+        setHealth({
+          status: 'unhealthy',
+          version: 'unknown',
+          uptime: 0,
+          timestamp: new Date().toISOString()
+        });
       }
     }
   };

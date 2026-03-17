@@ -55,17 +55,17 @@ export function HealthDashboard() {
     color?: string;
   }) => {
     const getColor = (value: number) => {
-      if (value >= 90) return 'text-red-600 dark:text-red-400';
-      if (value >= 70) return 'text-yellow-600 dark:text-yellow-400';
-      return 'text-green-600 dark:text-green-400';
+      if (value >= 90) return 'text-danger-600 dark:text-danger-400';
+      if (value >= 70) return 'text-warning-600 dark:text-warning-400';
+      return 'text-success-600 dark:text-success-400';
     };
 
     return (
-      <div className="p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg">
+      <div className="p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Icon className={`w-5 h-5 ${color || 'text-gray-600 dark:text-gray-400'}`} />
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <Icon className={`w-5 h-5 ${color || 'text-slate-600 dark:text-slate-400'}`} />
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
               {label}
             </span>
           </div>
@@ -97,7 +97,7 @@ export function HealthDashboard() {
 
   if (!isOnline && !health) {
     return (
-      <div className="flex items-center justify-center h-full text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-center h-full text-slate-500 dark:text-slate-400">
         <div className="text-center">
           <Activity className="w-12 h-12 mx-auto mb-2 opacity-50" />
           <p>Offline</p>
@@ -109,7 +109,7 @@ export function HealthDashboard() {
   // Show loading state if stats haven't loaded yet
   if (!stats) {
     return (
-      <div className="flex items-center justify-center h-full text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-center h-full text-slate-500 dark:text-slate-400">
         <div className="text-center">
           <RefreshCw className="w-12 h-12 mx-auto mb-2 animate-spin" />
           <p>Loading health data...</p>
@@ -122,13 +122,13 @@ export function HealthDashboard() {
     <div className="flex flex-col h-full p-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
           System Health
         </h2>
         <div className="flex items-center gap-2">
           <button
             onClick={refresh}
-            className="p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors"
             aria-label="Refresh"
           >
             <RefreshCw className="w-4 h-4" />
@@ -139,8 +139,8 @@ export function HealthDashboard() {
               px-3 py-1.5 rounded-lg text-sm font-medium transition-colors
               ${
                 isPolling
-                  ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
+                  ? 'bg-success-100 dark:bg-success-900/20 text-success-700 dark:text-success-400'
+                  : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
               }
             `}
           >
@@ -151,7 +151,7 @@ export function HealthDashboard() {
 
       {/* Error message */}
       {error && (
-        <div className="mb-4 p-3 bg-red-100 dark:bg-red-900 border border-red-400 text-red-700 dark:text-red-300 rounded-lg text-sm">
+        <div className="mb-4 p-3 bg-danger-100 dark:bg-danger-900/30 border border-danger-400 dark:border-danger-500/50 text-slate-900 dark:text-danger-200 rounded-lg text-sm">
           {error}
         </div>
       )}
@@ -161,17 +161,17 @@ export function HealthDashboard() {
         <div className="mb-4 p-3 bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-800 rounded-lg">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Version</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">Version</p>
               <p className="text-lg font-semibold text-primary-700 dark:text-primary-300">
                 {health.version}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-gray-600 dark:text-gray-400">Status</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">Status</p>
               <p
                 className={`
                   text-lg font-semibold
-                  ${health.status === 'healthy' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}
+                  ${health.status === 'healthy' ? 'text-success-600 dark:text-success-400' : 'text-danger-600 dark:text-danger-400'}
                 `}
               >
                 {health.status}
@@ -190,7 +190,7 @@ export function HealthDashboard() {
             value={stats.cpu_usage}
             format={formatPercentage}
             history={histories.cpu}
-            color="text-blue-600 dark:text-blue-400"
+            color="text-accent-600 dark:text-accent-400"
           />
           <MetricCard
             icon={Activity}
@@ -198,7 +198,7 @@ export function HealthDashboard() {
             value={stats.memory_usage}
             format={formatPercentage}
             history={histories.memory}
-            color="text-purple-600 dark:text-purple-400"
+            color="text-primary-600 dark:text-primary-400"
           />
           <MetricCard
             icon={HardDrive}
@@ -206,14 +206,14 @@ export function HealthDashboard() {
             value={stats.disk_usage}
             format={formatPercentage}
             history={histories.disk}
-            color="text-orange-600 dark:text-orange-400"
+            color="text-warning-600 dark:text-warning-400"
           />
           <MetricCard
             icon={Network}
             label="Network I/O"
             value={stats.network_io?.bytes_recv}
             format={formatBytes}
-            color="text-green-600 dark:text-green-400"
+            color="text-success-600 dark:text-success-400"
           />
         </div>
       )}
@@ -225,38 +225,38 @@ export function HealthDashboard() {
           label="GPU Usage"
           value={stats.gpu_usage}
           format={formatPercentage}
-          color="text-yellow-600 dark:text-yellow-400"
+          color="text-warning-600 dark:text-warning-400"
         />
       )}
 
       {/* Request stats */}
       {stats && (
-        <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg">
-          <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+        <div className="mt-4 p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg">
+          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
             Request Statistics
           </h3>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Total Requests</p>
-              <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Total Requests</p>
+              <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                 {stats.requests_total?.toLocaleString() || '0'}
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Failed Requests</p>
-              <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Failed Requests</p>
+              <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                 {stats.requests_failed?.toLocaleString() || '0'}
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Avg Response Time</p>
-              <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Avg Response Time</p>
+              <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                 {stats.avg_response_time?.toFixed(2) || '0.00'}ms
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Memory Store Entries</p>
-              <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Memory Store Entries</p>
+              <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                 {stats.memory_store_stats?.total_entries.toLocaleString() || 0}
               </p>
             </div>
@@ -266,7 +266,7 @@ export function HealthDashboard() {
 
       {/* Uptime */}
       {stats && stats.uptime && (
-        <div className="mt-4 text-center text-sm text-gray-600 dark:text-gray-400">
+        <div className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
           Uptime: {Math.floor(stats.uptime / 3600)}h {Math.floor((stats.uptime % 3600) / 60)}m
         </div>
       )}

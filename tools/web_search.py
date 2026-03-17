@@ -6,7 +6,7 @@ import re
 import html
 from urllib.parse import urlparse
 from typing import List, Dict, Optional, Tuple
-from duckduckgo_search import DDGS
+from ddgs import DDGS
 from utils.domain_blacklist import filter_safe_urls
 from utils.validators import sanitize_for_logging
 

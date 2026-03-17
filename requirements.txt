@@ -26,9 +26,9 @@ langchain-community>=0.4.1  # Note: has transitive dep on aiohttp 3.13.1, overri
 langgraph>=1.0.10
 
 # ===== API (FastAPI server features) =====
-# fastapi>=0.135.1
-# starlette>=0.52.1  # if using Starlette/FastAPI, ensure >=0.49.1 to fix Range header DoS (CVE-2025-62727)
-# uvicorn>=0.41.0
+fastapi>=0.135.1
+starlette>=0.52.1  # if using Starlette/FastAPI, ensure >=0.49.1 to fix Range header DoS (CVE-2025-62727)
+uvicorn>=0.41.0
 
 # ===== TESTING (Development & Testing) =====
 # pytest>=9.0.2
@@ -73,7 +73,7 @@ langgraph>=1.0.10
 marshmallow==4.2.2  # fix DoS CVE-2025-68480 (patched in 4.1.2, Dependabot alert #22); also GHSA-428g-f7cq-pgp5
 # dataclasses-json 0.6.7 declares marshmallow<4.0.0 but works with 4.2.0
 
-protobuf>=7.34.0  # fix JSON recursion depth bypass CVE-2026-0994 (Dependabot alert #37); transitive via chromadb
+protobuf>=3.20.0,<5.0.0  # fix protobuf descriptor issue with opentelemetry; transitive via chromadb
 langsmith>=0.7.9  # fix SSRF via tracing header injection CVE-2026-25528 (Dependabot alert #38); transitive via langchain/langgraph
 pillow>=12.1.1  # fix OOB write loading PSD images CVE-2026-25990 (Dependabot alert #40); transitive via sentence-transformers
 langgraph-checkpoint>=4.0.1  # fix BaseCache deserialization RCE (Dependabot alert #42); transitive via langchain and langgraph

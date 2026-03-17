@@ -12,12 +12,22 @@ export interface QueryOptions {
   exclude_domains?: string[];
   osint_mode?: boolean;
   use_memory?: boolean;
+  model?: string;
+  temperature?: number;
 }
 
 export interface QueryResponse {
-  response: string;
-  conversation_id: string;
-  metadata: ResponseMetadata;
+  answer?: string;           // Primary response field (backend returns this)
+  response?: string;         // Legacy field for backward compatibility
+  response_text?: string;    // Alternative field
+  conversation_id?: string;
+  confidence?: number;       // Optional confidence score
+  steps?: any[];            // Multi-hop reasoning steps
+  search_queries?: string[]; // Search queries made
+  reasoning_path?: string[]; // Reasoning path
+  elapsed_time?: number;     // Processing time
+  cached?: boolean;          // Whether from cache
+  metadata?: ResponseMetadata;
   sources?: Source[];
 }
 

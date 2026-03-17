@@ -124,21 +124,21 @@ export function MemoryPanel() {
     <div className="flex flex-col h-full p-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
           Memory Store
         </h2>
         <div className="flex items-center gap-2">
           <button
             onClick={loadMemory}
             disabled={isLoading}
-            className="p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors"
             aria-label="Refresh"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
           </button>
           <button
             onClick={handleExport}
-            className="p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors"
             aria-label="Export"
           >
             <Download className="w-4 h-4" />
@@ -162,7 +162,7 @@ export function MemoryPanel() {
               ${
                 activeTab === category.value
                   ? 'bg-primary-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                  : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
               }
             `}
           >
@@ -174,7 +174,7 @@ export function MemoryPanel() {
 
       {/* Error message */}
       {error && (
-        <div className="mb-4 p-3 bg-red-100 dark:bg-red-900 border border-red-400 text-red-700 dark:text-red-300 rounded-lg text-sm">
+        <div className="mb-4 p-3 bg-danger-100 dark:bg-danger-900/30 border border-danger-400 dark:border-danger-500/50 text-slate-900 dark:text-danger-200 rounded-lg text-sm">
           {error}
         </div>
       )}
@@ -192,11 +192,11 @@ export function MemoryPanel() {
             placeholder={`Add new ${categoryInfo?.label.toLowerCase()}...`}
             className="
               flex-1 px-3 py-2
-              bg-gray-50 dark:bg-gray-900
-              border border-gray-300 dark:border-gray-600
+              bg-slate-50 dark:bg-slate-900
+              border border-slate-300 dark:border-slate-600
               rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500
-              text-gray-900 dark:text-gray-100
-              placeholder-gray-400 dark:placeholder-gray-500
+              text-slate-900 dark:text-slate-100
+              placeholder-slate-400 dark:placeholder-slate-500
             "
           />
           <button
@@ -218,7 +218,7 @@ export function MemoryPanel() {
       {/* Entries list */}
       <div className="flex-1 overflow-y-auto">
         {!memory || getEntries().length === 0 ? (
-          <div className="flex items-center justify-center h-full text-gray-500 dark:text-gray-400 text-sm">
+          <div className="flex items-center justify-center h-full text-slate-500 dark:text-slate-400 text-sm">
             No {categoryInfo?.label.toLowerCase()} yet
           </div>
         ) : (
@@ -228,17 +228,17 @@ export function MemoryPanel() {
                 key={index}
                 className="
                   flex items-center justify-between
-                  p-3 bg-gray-50 dark:bg-gray-900
-                  border border-gray-200 dark:border-gray-700
+                  p-3 bg-slate-50 dark:bg-slate-900
+                  border border-slate-200 dark:border-slate-700
                   rounded-lg
                 "
               >
-                <span className="text-sm text-gray-900 dark:text-gray-100 truncate flex-1">
+                <span className="text-sm text-slate-900 dark:text-slate-100 truncate flex-1">
                   {entry}
                 </span>
                 <button
                   onClick={() => handleDeleteEntry(entry)}
-                  className="ml-2 p-1 text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded transition-colors"
+                  className="ml-2 p-1 text-danger-600 hover:bg-danger-100 dark:hover:bg-danger-900/20 rounded transition-colors"
                   aria-label="Delete entry"
                 >
                   <Trash2 className="w-4 h-4" />

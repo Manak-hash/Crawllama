@@ -17,48 +17,59 @@ export function AppLayout({
   const { effectiveTheme } = useTheme();
 
   return (
-    <div
-      className={`flex h-screen bg-white dark:bg-gray-900 ${effectiveTheme}`}
-    >
-      {/* Sidebar */}
-      {sidebar && (
-        <aside
-          className={`
-            fixed inset-y-0 left-0 z-30 w-72 bg-gray-50 dark:bg-gray-800
-            border-r border-gray-200 dark:border-gray-700
-            transform transition-transform duration-300 ease-in-out
-            ${sidebarCollapsed ? '-translate-x-full' : 'translate-x-0'}
-            lg:relative lg:translate-x-0
-            ${sidebarCollapsed ? 'lg:w-0 lg:overflow-hidden' : 'lg:w-72'}
-          `}
-        >
-          <div className="flex h-full flex-col">
-            {sidebar}
-          </div>
-        </aside>
-      )}
+    <div className={`flex h-screen bg-slate-50 dark:bg-slate-950 ${effectiveTheme}`}>
+      {/* Mobile sidebar - overlay */}
+      <aside
+        className={`
+          fixed inset-y-0 left-0 z-30
+          bg-white dark:bg-slate-900
+          border-r border-slate-200 dark:border-slate-800
+          transform transition-transform duration-300 ease-in-out
+          w-80
+          ${sidebarCollapsed ? '-translate-x-full' : 'translate-x-0'}
+          lg:hidden
+        `}
+      >
+        <div className="flex h-full flex-col">
+          {sidebar}
+        </div>
+      </aside>
+
+      {/* Desktop sidebar */}
+      <aside
+        className={`
+          hidden lg:flex flex-col
+          bg-white dark:bg-slate-900
+          border-r border-slate-200 dark:border-slate-800
+          transition-all duration-300 ease-in-out
+          ${sidebarCollapsed ? 'w-0 overflow-hidden' : 'w-80 xl:w-96'}
+        `}
+      >
+        <div className="flex h-full flex-col">
+          {sidebar}
+        </div>
+      </aside>
 
       {/* Main content */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden w-full min-w-0">
         {/* Header */}
         {header && (
-          <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+          <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0">
             {header}
           </header>
         )}
 
         {/* Main content area */}
-        <main className="flex-1 overflow-hidden">
+        <main className="flex-1 overflow-hidden relative">
           {children}
         </main>
       </div>
 
-      {/* Sidebar backdrop for mobile */}
+      {/* Mobile sidebar backdrop */}
       {!sidebarCollapsed && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-20 lg:hidden animate-fade-in"
           onClick={() => {
-            // This will be handled by parent component
             const event = new CustomEvent('closeSidebar');
             window.dispatchEvent(event);
           }}

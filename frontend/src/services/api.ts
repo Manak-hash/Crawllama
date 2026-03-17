@@ -4,12 +4,14 @@ import type { ApiError } from '@/types/api';
 class ApiClient {
   private client: AxiosInstance;
   private baseURL: string;
+  private readonly DEFAULT_TIMEOUT = 30000; // 30 seconds for GET requests
+  private readonly QUERY_TIMEOUT = 120000; // 2 minutes for POST/queries
 
   constructor() {
     this.baseURL = import.meta.env.VITE_API_URL || '/api';
     this.client = axios.create({
       baseURL: this.baseURL,
-      timeout: 10000, // 10 seconds timeout for better UX
+      timeout: this.DEFAULT_TIMEOUT,
       headers: {
         'Content-Type': 'application/json',
       },
@@ -19,6 +21,18 @@ class ApiClient {
     this.client.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
         const apiKey = localStorage.getItem('crawllama_api_key');
+        // Use longer timeout for POST requests (queries)
+        if (config.method?.toLowerCase() === 'post') {
+          config.timeout = this.QUERY_TIMEOUT;
+        }
+        console.log('[ApiClient] Request:', {
+          method: config.method,
+          url: config.url,
+          baseURL: config.baseURL,
+          timeout: config.timeout,
+          hasApiKey: !!apiKey,
+          apiKey: apiKey ? `${apiKey.substring(0, 8)}...` : 'none',
+        });
         if (apiKey && config.headers) {
           config.headers['X-API-Key'] = apiKey;
         }
@@ -29,8 +43,23 @@ class ApiClient {
 
     // Response interceptor for error handling
     this.client.interceptors.response.use(
-      (response) => response,
+      (response) => {
+        console.log('[ApiClient] Response:', {
+          status: response.status,
+          url: response.config.url,
+        });
+        return response;
+      },
       (error: AxiosError) => {
+        console.error('[ApiClient] Error:', {
+          message: error.message,
+          code: error.code,
+          status: error.response?.status,
+          statusText: error.response?.statusText,
+          data: error.response?.data,
+          requestURL: error.config?.url,
+        });
+
         if (error.response?.status === 401) {
           // Unauthorized - clear API key but don't redirect
           // Let the AuthContext handle authentication state
@@ -42,6 +71,12 @@ class ApiClient {
   }
 
   private handleError(error: AxiosError): ApiError {
+    if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+      return {
+        detail: 'Request timed out. The query is taking longer than expected. This is normal for complex queries. Please wait or try a simpler query.',
+        status: 0,
+      };
+    }
     if (error.response) {
       // Server responded with error
       const data = error.response.data as any;

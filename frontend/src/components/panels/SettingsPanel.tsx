@@ -21,12 +21,16 @@ export function SettingsPanel() {
     setIsLoading(true);
     setError(null);
     try {
+      console.log('[SettingsPanel] Loading config...');
       const data = await configService.getConfig();
+      console.log('[SettingsPanel] Config loaded:', data);
       setConfig(data);
       setLocalConfig(JSON.parse(JSON.stringify(data))); // Deep clone
       setHasChanges(false);
+      console.log('[SettingsPanel] Config state updated');
     } catch (err: any) {
-      setError(err.detail || 'Failed to load configuration');
+      console.error('[SettingsPanel] Failed to load config:', err);
+      setError(err.detail || err.message || 'Failed to load configuration');
     } finally {
       setIsLoading(false);
     }
@@ -73,7 +77,12 @@ export function SettingsPanel() {
     field: string,
     value: any
   ) => {
-    if (!localConfig) return;
+    if (!localConfig) {
+      console.error('[SettingsPanel] No localConfig available');
+      return;
+    }
+
+    console.log(`[SettingsPanel] Field change: ${section}.${field} =`, value);
 
     const newConfig = { ...localConfig };
     newConfig[section] = {
@@ -99,14 +108,14 @@ export function SettingsPanel() {
         return (
           <input
             type="text"
-            value={value}
+            value={value || ''}
             onChange={(e) => handleFieldChange(sectionKey, fieldKey, e.target.value)}
             className="
-              w-full px-3 py-2
-              bg-gray-50 dark:bg-gray-900
-              border border-gray-300 dark:border-gray-600
+              w-full px-3 py-2 cursor-text
+              bg-slate-50 dark:bg-slate-900
+              border border-slate-300 dark:border-slate-600
               rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500
-              text-gray-900 dark:text-gray-100
+              text-slate-900 dark:text-slate-100
             "
           />
         );
@@ -115,34 +124,35 @@ export function SettingsPanel() {
         return (
           <input
             type="number"
-            value={value}
+            value={value ?? 0}
             min={field.min}
             max={field.max}
-            onChange={(e) => handleFieldChange(sectionKey, fieldKey, parseFloat(e.target.value))}
+            step="any"
+            onChange={(e) => handleFieldChange(sectionKey, fieldKey, parseFloat(e.target.value) || 0)}
             className="
-              w-full px-3 py-2
-              bg-gray-50 dark:bg-gray-900
-              border border-gray-300 dark:border-gray-600
+              w-full px-3 py-2 cursor-text
+              bg-slate-50 dark:bg-slate-900
+              border border-slate-300 dark:border-slate-600
               rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500
-              text-gray-900 dark:text-gray-100
+              text-slate-900 dark:text-slate-100
             "
           />
         );
 
       case 'boolean':
         return (
-          <label className="flex items-center cursor-pointer">
+          <label className="flex items-center cursor-pointer select-none">
             <input
               type="checkbox"
-              checked={value}
+              checked={value || false}
               onChange={(e) => handleFieldChange(sectionKey, fieldKey, e.target.checked)}
               className="
-                w-5 h-5 rounded
-                border-gray-300 dark:border-gray-600
+                w-5 h-5 rounded cursor-pointer
+                border-slate-300 dark:border-slate-600
                 text-primary-600 focus:ring-primary-500
               "
             />
-            <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
+            <span className="ml-2 text-sm text-slate-700 dark:text-slate-300">
               {field.description || 'Enabled'}
             </span>
           </label>
@@ -158,11 +168,11 @@ export function SettingsPanel() {
             }
             placeholder="Comma-separated values"
             className="
-              w-full px-3 py-2
-              bg-gray-50 dark:bg-gray-900
-              border border-gray-300 dark:border-gray-600
+              w-full px-3 py-2 cursor-text
+              bg-slate-50 dark:bg-slate-900
+              border border-slate-300 dark:border-slate-600
               rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500
-              text-gray-900 dark:text-gray-100
+              text-slate-900 dark:text-slate-100
             "
           />
         );
@@ -174,10 +184,10 @@ export function SettingsPanel() {
             value={JSON.stringify(value)}
             readOnly
             className="
-              w-full px-3 py-2
-              bg-gray-100 dark:bg-gray-800
-              border border-gray-300 dark:border-gray-600
-              rounded-lg text-gray-500 dark:text-gray-400
+              w-full px-3 py-2 cursor-not-allowed
+              bg-slate-100 dark:bg-slate-800
+              border border-slate-300 dark:border-slate-600
+              rounded-lg text-slate-500 dark:text-slate-400
             "
           />
         );
@@ -194,7 +204,7 @@ export function SettingsPanel() {
 
   if (!config) {
     return (
-      <div className="flex items-center justify-center h-full text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-center h-full text-slate-500 dark:text-slate-400">
         Failed to load configuration
       </div>
     );
@@ -204,12 +214,12 @@ export function SettingsPanel() {
     <div className="flex flex-col h-full p-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
           Settings
         </h2>
         <div className="flex items-center gap-2">
           {hasChanges && (
-            <span className="text-xs text-orange-600 dark:text-orange-400">
+            <span className="text-xs text-warning-600 dark:text-warning-400">
               Unsaved changes
             </span>
           )}
@@ -217,7 +227,7 @@ export function SettingsPanel() {
             onClick={handleReset}
             disabled={isLoading || isSaving}
             className="
-              p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg
+              p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg
               transition-colors
               disabled:opacity-50 disabled:cursor-not-allowed
             "
@@ -250,38 +260,38 @@ export function SettingsPanel() {
 
       {/* Success message */}
       {success && (
-        <div className="mb-4 p-3 bg-green-100 dark:bg-green-900 border border-green-400 text-green-700 dark:text-green-300 rounded-lg text-sm">
+        <div className="mb-4 p-3 bg-success-100 dark:bg-success-900/20 border border-success-500 text-success-700 dark:text-success-400 rounded-lg text-sm">
           Configuration saved successfully!
         </div>
       )}
 
       {/* Error message */}
       {error && (
-        <div className="mb-4 p-3 bg-red-100 dark:bg-red-900 border border-red-400 text-red-700 dark:text-red-300 rounded-lg text-sm">
+        <div className="mb-4 p-3 bg-danger-100 dark:bg-danger-900/30 border border-danger-400 dark:border-danger-500/50 text-slate-900 dark:text-danger-200 rounded-lg text-sm">
           {error}
         </div>
       )}
 
       {/* Settings sections */}
       <div className="flex-1 overflow-y-auto space-y-6">
-        {CONFIG_SECTION_ORDER.map((sectionKey) => {
-          const section = config[sectionKey as keyof AppConfig];
+        {localConfig && CONFIG_SECTION_ORDER.map((sectionKey) => {
+          const section = localConfig[sectionKey as keyof AppConfig];
           if (!section) return null;
 
           return (
             <div
               key={sectionKey}
               className="
-                p-4 bg-gray-50 dark:bg-gray-900
-                border border-gray-200 dark:border-gray-700
+                p-4 bg-slate-50 dark:bg-slate-900
+                border border-slate-200 dark:border-slate-700
                 rounded-lg
               "
             >
-              <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-1">
+              <h3 className="text-md font-semibold text-slate-900 dark:text-white mb-1">
                 {section.title}
               </h3>
               {section.description && (
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
                   {section.description}
                 </p>
               )}
@@ -289,13 +299,13 @@ export function SettingsPanel() {
               <div className="space-y-4">
                 {Object.entries(section.fields).map(([fieldKey, field]) => (
                   <div key={fieldKey}>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                       {fieldKey}
-                      {field.required && <span className="text-red-500 ml-1">*</span>}
+                      {field.required && <span className="text-danger-500 ml-1">*</span>}
                     </label>
                     {renderField(sectionKey as keyof AppConfig, fieldKey, field)}
                     {field.description && field.type !== 'boolean' && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                         {field.description}
                       </p>
                     )}

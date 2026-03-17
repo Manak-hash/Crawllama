@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { ReactNode } from 'react';
 
 type Theme = 'light' | 'dark' | 'system';
@@ -11,64 +11,111 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function getSystemTheme(): 'light' | 'dark' {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function getEffectiveTheme(theme: Theme): 'light' | 'dark' {
+  if (theme === 'system') {
+    return getSystemTheme();
+  }
+  return theme;
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  // Initialize theme state
   const [theme, setThemeState] = useState<Theme>(() => {
-    const stored = localStorage.getItem('crawllama-theme') as Theme;
-    return stored || 'system';
-  });
-
-  const [effectiveTheme, setEffectiveTheme] = useState<'light' | 'dark'>(() => {
-    if (theme === 'system') {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    try {
+      const stored = localStorage.getItem('crawllama-theme');
+      if (stored && (stored === 'light' || stored === 'dark' || stored === 'system')) {
+        console.log('[Theme] Loaded from localStorage:', stored);
+        return stored as Theme;
+      }
+    } catch (e) {
+      console.warn('[Theme] Failed to read localStorage:', e);
     }
-    return theme;
+    console.log('[Theme] Using default: system');
+    return 'system';
   });
 
-  useEffect(() => {
-    const root = window.document.documentElement;
+  const [effectiveTheme, setEffectiveThemeState] = useState<'light' | 'dark'>(() => {
+    const stored = localStorage.getItem('crawllama-theme') as Theme | null;
+    return getEffectiveTheme(stored || 'system');
+  });
 
-    // Remove existing classes
+  // Apply theme to DOM
+  useEffect(() => {
+    const root = document.documentElement;
+    const isDark = effectiveTheme === 'dark';
+
+    console.log('[Theme] Applying theme:', effectiveTheme, '(isDark:', isDark, ')');
+
+    // Remove both classes
     root.classList.remove('light', 'dark');
 
-    // Add new class based on effective theme
-    const isDark = effectiveTheme === 'dark';
-    root.classList.add(isDark ? 'dark' : 'light');
+    // Add the correct class
+    if (isDark) {
+      root.classList.add('dark');
+    } else {
+      root.classList.add('light');
+    }
 
     // Update meta theme-color
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', isDark ? '#16171d' : '#ffffff');
+      metaThemeColor.setAttribute('content', isDark ? '#020617' : '#ffffff');
     }
   }, [effectiveTheme]);
 
+  // Listen for system theme changes
   useEffect(() => {
-    // Update effective theme when theme preference changes
-    const updateEffectiveTheme = () => {
-      if (theme === 'system') {
-        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        setEffectiveTheme(isDark ? 'dark' : 'light');
-      } else {
-        setEffectiveTheme(theme);
-      }
+    if (theme !== 'system') return;
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const handleChange = () => {
+      const newTheme = getSystemTheme();
+      console.log('[Theme] System theme changed, updating to:', newTheme);
+      setEffectiveThemeState(newTheme);
     };
 
-    updateEffectiveTheme();
+    mediaQuery.addEventListener('change', handleChange);
+    console.log('[Theme] Listening for system theme changes');
 
-    // Listen for system theme changes
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = () => updateEffectiveTheme();
-    mediaQuery.addEventListener('change', handler);
-
-    return () => mediaQuery.removeEventListener('change', handler);
+    return () => {
+      mediaQuery.removeEventListener('change', handleChange);
+    };
   }, [theme]);
 
-  const setTheme = (newTheme: Theme) => {
+  // Create stable setTheme callback
+  const setTheme = useCallback((newTheme: Theme) => {
+    console.log('[Theme] User selected:', newTheme);
+
+    // Save to localStorage
+    try {
+      localStorage.setItem('crawllama-theme', newTheme);
+      console.log('[Theme] Saved to localStorage:', newTheme);
+    } catch (e) {
+      console.error('[Theme] Failed to save to localStorage:', e);
+    }
+
+    // Update theme state
     setThemeState(newTheme);
-    localStorage.setItem('crawllama-theme', newTheme);
+
+    // Calculate and set effective theme
+    const newEffectiveTheme = getEffectiveTheme(newTheme);
+    console.log('[Theme] Effective theme:', newEffectiveTheme);
+    setEffectiveThemeState(newEffectiveTheme);
+  }, []);
+
+  const value: ThemeContextType = {
+    theme,
+    setTheme,
+    effectiveTheme,
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, effectiveTheme }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );

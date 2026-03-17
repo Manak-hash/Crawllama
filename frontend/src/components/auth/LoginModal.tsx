@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Key, Loader2 } from 'lucide-react';
+import { Key, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface LoginModalProps {
@@ -31,19 +31,19 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
       {/* Modal */}
       <div
         className="
-          bg-white dark:bg-gray-800
+          bg-white dark:bg-slate-800
           rounded-xl shadow-2xl
-          w-full max-w-md p-8
+          w-full max-w-md sm:max-w-lg p-6 sm:p-8
         "
       >
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <img src="/logo.ico" alt="CrawlLama" className="w-12 h-12" />
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
               Welcome to CrawlLama
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               Enter your API key to continue
             </p>
           </div>
@@ -54,7 +54,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
           <div>
             <label
               htmlFor="apiKey"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
             >
               API Key
             </label>
@@ -66,11 +66,11 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
               placeholder="Enter your API key"
               className="
                 w-full px-4 py-3
-                bg-gray-50 dark:bg-gray-900
-                border border-gray-300 dark:border-gray-600
+                bg-slate-50 dark:bg-slate-900
+                border border-slate-300 dark:border-slate-600
                 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500
-                text-gray-900 dark:text-gray-100
-                placeholder-gray-400 dark:placeholder-gray-500
+                text-slate-900 dark:text-slate-100
+                placeholder-slate-400 dark:placeholder-slate-500
               "
               autoFocus
             />
@@ -84,18 +84,18 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
               onChange={(e) => setRememberMe(e.target.checked)}
               className="
                 w-4 h-4 rounded
-                border-gray-300 dark:border-gray-600
+                border-slate-300 dark:border-slate-600
                 text-primary-600 focus:ring-primary-500
               "
             />
-            <span className="ml-2 text-sm text-gray-700 dark:text-gray-300">
+            <span className="ml-2 text-sm text-slate-700 dark:text-slate-300">
               Remember me
             </span>
           </label>
 
           {/* Error message */}
           {error && (
-            <div className="p-3 bg-red-100 dark:bg-red-900 border border-red-400 text-red-700 dark:text-red-300 rounded-lg text-sm">
+            <div className="p-3 bg-danger-100 dark:bg-danger-900/30 border border-danger-400 dark:border-danger-500/50 text-slate-900 dark:text-danger-200 rounded-lg text-sm">
               {error}
             </div>
           )}
@@ -128,7 +128,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
         </form>
 
         {/* Help text */}
-        <div className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
+        <div className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
           <p>Don't have an API key? Check your CrawlLama configuration.</p>
         </div>
       </div>

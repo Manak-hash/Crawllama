@@ -13,7 +13,29 @@ export class HealthService {
    * Get system statistics
    */
   async getStats(): Promise<StatsResponse> {
-    return apiClient.get<StatsResponse>('/stats');
+    const response = await apiClient.get<any>('/stats');
+
+    // Transform backend response to match frontend expected format
+    return {
+      uptime: response.uptime || 0,
+      cpu_usage: response.resource_stats?.system?.cpu_percent || 0,
+      memory_usage: response.resource_stats?.system?.memory_percent || 0,
+      disk_usage: response.resource_stats?.system?.disk_percent || 0,
+      network_io: {
+        bytes_sent: 0,
+        bytes_recv: 0,
+      },
+      requests_total: 0,
+      requests_failed: 0,
+      avg_response_time: 0,
+      memory_store_stats: {
+        total_entries: response.agent_stats?.cache?.memory_entries || 0,
+        entries_by_category: {},
+      },
+      gpu_available: false,
+      gpu_usage: undefined,
+      gpu_memory: undefined,
+    };
   }
 
   /**

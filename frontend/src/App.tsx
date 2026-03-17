@@ -34,20 +34,17 @@ function AppContent() {
     return () => window.removeEventListener('closeSidebar', handleSidebarClose);
   }, [sidebarCollapsed]);
 
-  // Show login modal when not authenticated
-  const showLoginModal = !isLoading && !isAuthenticated;
-
   // Loading state
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-white dark:bg-gray-900">
+      <div className="flex items-center justify-center h-screen bg-white dark:bg-slate-900">
         <div className="text-center">
           <img src="/logo.ico" alt="CrawlLama" className="w-16 h-16 mx-auto mb-4" />
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-slate-600 dark:text-slate-400">
             Connecting to CrawlLama server...
           </p>
-          <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">
+          <p className="text-sm text-slate-500 dark:text-slate-500 mt-2">
             Make sure the backend is running on port 8000
           </p>
         </div>
@@ -59,13 +56,13 @@ function AppContent() {
   if (!isAuthenticated) {
     return (
       <>
-        <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
+        <div className="flex items-center justify-center h-screen bg-slate-100 dark:bg-slate-900">
           <div className="text-center">
             <img src="/logo.ico" alt="CrawlLama" className="w-20 h-20 mx-auto mb-4" />
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+            <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
               CrawlLama
             </h1>
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-slate-600 dark:text-slate-400">
               AI-Powered OSINT Assistant
             </p>
           </div>
@@ -126,7 +123,7 @@ function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <HealthProvider>
+        <HealthProvider interval={30000}>
           <AppContent />
         </HealthProvider>
       </AuthProvider>

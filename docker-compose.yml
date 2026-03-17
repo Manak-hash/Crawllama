@@ -1,0 +1,104 @@
+version: '3.8'
+
+services:
+  # Ollama LLM service
+  ollama:
+    image: ollama/ollama:latest
+    container_name: crawllama-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    networks:
+      - crawllama-network
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+  crawllama:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: crawllama:latest
+    container_name: crawllama
+    ports:
+      - "8000:8000"
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      # API Configuration
+      - CRAWLLAMA_API_KEY=${CRAWLLAMA_API_KEY:-your-api-key-here}
+      - CRAWLLAMA_DEV_MODE=false
+
+      # CORS Configuration
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:8000,http://localhost:5173}
+
+      # LLM Provider (default: Ollama)
+      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://ollama:11434}
+      - LLM_MODEL=${LLM_MODEL:-qwen2.5:7b}
+
+      # Search Provider
+      - SEARCH_PROVIDER=${SEARCH_PROVIDER:-duckduckgo}
+      - SEARCH_MAX_RESULTS=${SEARCH_MAX_RESULTS:-10}
+
+      # RAG Configuration
+      - RAG_ENABLED=${RAG_ENABLED:-true}
+      - RAG_EMBEDDING_MODEL=${RAG_EMBEDDING_MODEL:-nomic-embed-text}
+      - RAG_TOP_K=${RAG_TOP_K:-5}
+
+      # Redis Configuration (optional - for rate limiting)
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+
+      # Logging
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      # Persist data
+      - ./data:/app/data
+      - ./plugins:/app/plugins
+      # Logs are kept inside container to avoid permission issues
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "sh", "-c", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - crawllama-network
+
+  # Optional: Redis for rate limiting (comment out if not needed)
+  redis:
+    image: redis:7-alpine
+    container_name: crawllama-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - crawllama-network
+    profiles:
+      - redis  # Only start with: docker-compose --profile redis up
+
+networks:
+  crawllama-network:
+    driver: bridge
+
+volumes:
+  redis-data:
+    driver: local
+  ollama-data:
+    driver: local

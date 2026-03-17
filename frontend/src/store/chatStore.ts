@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Conversation, Message, QueryOptions } from '@/types/api';
+import type { Conversation, QueryOptions } from '@/types/api';
+import type { ApiError } from '@/types/api';
 import { chatService } from '@/services/chatService';
 
 interface ChatStore {
@@ -10,10 +11,6 @@ interface ChatStore {
   isLoading: boolean;
   error: string | null;
 
-  // Computed
-  activeConversation: Conversation | null;
-  messages: Message[];
-
   // Actions
   sendMessage: (query: string, options?: QueryOptions) => Promise<void>;
   createConversation: (name?: string) => string;
@@ -21,6 +18,7 @@ interface ChatStore {
   deleteConversation: (id: string) => void;
   renameConversation: (id: string, name: string) => void;
   clearConversation: (id: string) => Promise<void>;
+  updateConversationMessages: (id: string, messages: any[]) => void;
   setError: (error: string | null) => void;
   clearError: () => void;
 }
@@ -34,27 +32,30 @@ export const useChatStore = create<ChatStore>()(
       isLoading: false,
       error: null,
 
-      // Computed properties
-      get activeConversation() {
-        const { conversations, activeConversationId } = get();
-        return conversations.find((c) => c.id === activeConversationId) || null;
-      },
-
-      get messages() {
-        return get().activeConversation?.messages || [];
-      },
-
       // Actions
       sendMessage: async (query: string, options?: QueryOptions) => {
-        const { activeConversationId } = get();
+        let { activeConversationId } = get();
 
         // Create a new conversation if none exists
-        let conversationId = activeConversationId;
-        if (!conversationId) {
-          conversationId = get().createConversation(query.slice(0, 50));
+        if (!activeConversationId) {
+          // Create conversation inline
+          const newConversation: Conversation = {
+            id: `conv-${Date.now()}`,
+            title: query.slice(0, 50),
+            messages: [],
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          };
+
+          set((state) => ({
+            conversations: [newConversation, ...state.conversations],
+            activeConversationId: newConversation.id,
+          }));
+
+          activeConversationId = newConversation.id;
         }
 
-        // Set loading state
+        // Set loading state (preserve existing state)
         set({ isLoading: true, error: null });
 
         try {
@@ -70,7 +71,7 @@ export const useChatStore = create<ChatStore>()(
           // Update conversation with new messages
           set((state) => ({
             conversations: state.conversations.map((conv) =>
-              conv.id === conversationId
+              conv.id === activeConversationId
                 ? {
                     ...conv,
                     messages: [...conv.messages, userMessage, assistantMessage],
@@ -80,10 +81,11 @@ export const useChatStore = create<ChatStore>()(
             ),
             isLoading: false,
           }));
-        } catch (error: any) {
+        } catch (error: unknown) {
+          const apiError = error as ApiError;
           set({
             isLoading: false,
-            error: error.detail || 'Failed to send message',
+            error: apiError.detail || 'Failed to send message',
           });
           throw error;
         }
@@ -151,10 +153,11 @@ export const useChatStore = create<ChatStore>()(
             ),
             isLoading: false,
           }));
-        } catch (error: any) {
+        } catch (error: unknown) {
+          const apiError = error as ApiError;
           set({
             isLoading: false,
-            error: error.detail || 'Failed to clear conversation',
+            error: apiError.detail || 'Failed to clear conversation',
           });
           throw error;
         }
@@ -166,6 +169,20 @@ export const useChatStore = create<ChatStore>()(
 
       clearError: () => {
         set({ error: null });
+      },
+
+      updateConversationMessages: (id: string, messages: any[]) => {
+        set((state) => ({
+          conversations: state.conversations.map((conv) =>
+            conv.id === id
+              ? {
+                  ...conv,
+                  messages,
+                  updated_at: new Date().toISOString(),
+                }
+              : conv
+          ),
+        }));
       },
     }),
     {
